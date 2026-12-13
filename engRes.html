@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Week, One Change — My Habit Investigation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FFFDF5;--ink:#1A1A2E;--mt:#565A75;--cr:#FF5D5D;--sk:#4CC9F0;--mn:#06D6A0;--sn:#FFD166;--gp:#8338EC;--pk:#FF85A1;--fd:'Fredoka','Comic Sans MS',system-ui,sans-serif;--fb:'Plus Jakarta Sans',system-ui,sans-serif;--fm:'Space Mono',ui-monospace,monospace;--sh:5px 5px 0 var(--ink);--shl:8px 8px 0 var(--ink)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55;overflow-x:hidden}
+  #bg-c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:86px 22px 100px}
+
+  .topbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;width:min(1100px,calc(100vw - 24px));background:#fff;border:3px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:opacity .25s,transform .25s}
+  body.clean .topbar{opacity:0;transform:translate(-50%,-20px);pointer-events:none}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:17px}
+  .bbadge{background:var(--sn);border:2.5px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:11.5px;font-family:var(--fm);font-weight:700}
+  .nav{display:flex;gap:4px;flex-wrap:wrap}
+  .nav a{text-decoration:none;color:var(--ink);font-family:var(--fd);font-size:13.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:2px solid transparent;transition:.15s}
+  .nav a:hover,.nav a.active{background:var(--sk);border-color:var(--ink)}
+  .acts{display:flex;gap:6px;align-items:center}
+  .pbtn{appearance:none;background:var(--mn);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:5px 12px;font-family:var(--fd);font-weight:700;font-size:13px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+  .pbtn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .pbtn:active{transform:translate(2px,2px);box-shadow:none}
+  .pbtn.alt{background:#fff} .pbtn.on{background:var(--sn)}
+
+  /* FFmpegVisualization-inspired wipe + spring pop animations */
+  .wipe{clip-path:inset(0 100% 0 0);transition:clip-path .6s cubic-bezier(.16,1,.3,1)}
+  .in-view .wipe{clip-path:inset(0 0 0 0)}
+  .pop{opacity:0;transform:translateY(22px) scale(.94)}
+  .in-view .pop{opacity:1;transform:translateY(0) scale(1);transition:opacity .38s ease,transform .54s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes boing{0%{transform:scale(1)}25%{transform:scale(1.05,.94)}55%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+  .boing{animation:boing .42s ease}
+  body.wobble .wrap{filter:url(#comic-wobble)}
+
+  section{margin-bottom:58px;scroll-margin-top:86px}
+  .stag{display:inline-flex;align-items:center;gap:8px;background:var(--sn);border:2.5px solid var(--ink);border-radius:999px;padding:4px 14px;font-family:var(--fm);font-weight:700;font-size:12px;box-shadow:3px 3px 0 var(--ink);margin-bottom:14px}
+  h1{font-family:var(--fd);font-size:clamp(42px,6.6vw,72px);line-height:1.02;letter-spacing:-.01em;margin-bottom:12px}
+  h2{font-family:var(--fd);font-size:clamp(28px,4vw,42px);line-height:1.08;margin-bottom:12px}
+  h3{font-family:var(--fd);font-size:21px;margin-bottom:6px}
+  .lead{font-size:clamp(15.5px,1.45vw,18.5px);color:var(--mt);max-width:680px;font-weight:500}
+
+  .card{background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:var(--sh);padding:20px 22px;position:relative;transition:transform .16s,box-shadow .16s}
+  .card:hover{transform:translate(-2px,-2px);box-shadow:var(--shl)}
+  .card.cream{background:#FFF9DB} .card.sky{background:#EAF7FF} .card.mint{background:#E8FFF5} .card.peach{background:#FFF0EB}
+
+  .hgrid{display:grid;grid-template-columns:1.08fr .92fr;gap:24px;align-items:center}
+  .hstage{background:#EAF7FF;border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shl);padding:14px}
+  #hero-c{width:100%;height:280px;display:block;border-radius:16px;background:#FFFDF7;border:2.5px solid var(--ink)}
+  .scap{margin-top:9px;display:flex;justify-content:space-between;font-family:var(--fm);font-size:11px;color:var(--mt)}
+
+  .fold{margin-top:20px;background:var(--sn);border:3px solid var(--ink);border-radius:22px;box-shadow:var(--sh);padding:16px 20px;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .fold:hover{transform:rotate(-1deg) scale(1.01)}
+  .fflap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .ftitle{font-family:var(--fd);font-size:20px;font-weight:700}
+  .fpill{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-family:var(--fm);font-size:11px;font-weight:700}
+  .fsec{max-height:0;overflow:hidden;opacity:0;transition:max-height .42s ease,opacity .32s ease,margin-top .32s ease}
+  .fold.open .fsec{max-height:170px;opacity:1;margin-top:12px;padding-top:12px;border-top:2.5px dashed var(--ink)}
+
+  .twrap{overflow-x:auto;border:3px solid var(--ink);border-radius:22px;box-shadow:var(--sh);background:#fff}
+  table{width:100%;border-collapse:collapse;min-width:620px}
+  th,td{padding:13px 15px;text-align:left;border-bottom:2.5px solid var(--ink);font-size:15px}
+  th{background:var(--sn);font-family:var(--fd);font-size:17px}
+  tr:last-child td{border-bottom:none}
+  .rico{display:inline-flex;align-items:center;gap:8px;font-family:var(--fd);font-weight:700;font-size:17px}
+  .est{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:999px;font-family:var(--fm);font-size:10px;padding:1px 7px;margin-left:4px}
+
+  .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .mcv{width:100%;height:146px;border:2.5px solid var(--ink);border-radius:16px;background:#fff;margin:10px 0;display:block}
+  .rrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:7px 11px;margin-top:10px}
+  .rbtns{display:flex;gap:4px}
+  .rbtn{width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;background:#fff;font-family:var(--fm);font-weight:700;cursor:pointer;font-size:13px}
+  .rbtn.active{background:var(--ink);color:#fff}
+  .slink{display:inline-block;margin-top:10px;font-family:var(--fm);font-size:11px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)}
+  .slink:hover{background:var(--sn)}
+
+  .sbox{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;align-items:center;background:linear-gradient(135deg,#FFF9DB,#EAF7FF);border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shl);padding:24px 26px}
+  #score-c{width:100%;height:230px;display:block;background:#fff;border:2.5px solid var(--ink);border-radius:18px}
+  .bscore{font-family:var(--fd);font-size:clamp(52px,6.8vw,82px);line-height:1;color:var(--cr);text-shadow:3px 3px 0 var(--ink)}
+  .fpil{display:inline-block;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:6px 12px;font-family:var(--fm);font-size:13px;font-weight:700;margin:10px 0}
+  .vban{margin-top:10px;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px;background:var(--mn);font-weight:700;font-size:14.5px}
+
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .csteps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .cstep{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:14px;box-shadow:3px 3px 0 var(--ink)}
+  .cstep .wk{font-family:var(--fm);font-size:11px;font-weight:700;background:var(--sk);border:2px solid var(--ink);border-radius:999px;padding:2px 9px;display:inline-block;margin-bottom:7px}
+
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+  .pcard{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink);font-size:15px}
+  .pcard mark{background:var(--sn);border-bottom:2px solid var(--ink);padding:0 4px;font-weight:700}
+
+  #cue{position:fixed;right:20px;bottom:20px;z-index:45;width:min(390px,calc(100vw - 40px));background:#FFF9DB;border:3px solid var(--ink);border-radius:20px;box-shadow:var(--shl);padding:15px 17px;display:none}
+  #cue.open{display:block}
+  .chead{display:flex;justify-content:space-between;align-items:center;font-family:var(--fd);font-size:17px;margin-bottom:8px}
+  @media(max-width:900px){.hgrid,.rgrid,.sbox,.twocol,.csteps,.pgrid{grid-template-columns:1fr}.nav{display:none}}
+</style>
+</head>
+<body>
+
+<canvas id="bg-c"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <filter id="comic-wobble"><feTurbulence id="cw-t" type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="2" result="n"/><feDisplacementMap id="cw-d" in="SourceGraphic" in2="n" scale="0"/></filter>
+</defs></svg>
+
+<header class="topbar">
+  <div class="brand"><span>MY WEEK, ONE CHANGE</span><span class="bbadge">1ST-PERSON</span></div>
+  <nav class="nav" id="nav">
+    <a href="#sec-predict" class="active">1. Predict</a>
+    <a href="#sec-week">2. My Week</a>
+    <a href="#sec-research">3. Research</a>
+    <a href="#sec-score">4. Score</a>
+    <a href="#sec-change">5. Change</a>
+    <a href="#sec-grammar">6. Grammar</a>
+  </nav>
+  <div class="acts">
+    <button class="pbtn" id="b-rep" title="Replay animations (R)">Replay (R)</button>
+    <button class="pbtn alt" id="b-notes" title="Toggle Speaking Cues (N)">Notes (N)</button>
+    <button class="pbtn alt" id="b-clean" title="Hide Bar (Tab)">Clean</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="sec-predict" class="obs in-view">
+    <div class="stag pop">STEP 1 · MY PREDICTION &amp; MISSION</div>
+    <div class="hgrid">
+      <div>
+        <h1 class="wipe">ONE WEEK,<br>ONE REAL CHANGE!</h1>
+        <p class="lead pop" style="transition-delay:.12s">
+          I investigated my own real habits over seven days across <strong>movement, sleep, and food</strong>. Now let’s test whether the scientific evidence matches my prediction!
+        </p>
+        <div class="fold pop" id="fold" style="transition-delay:.2s">
+          <div class="fflap"><span class="ftitle">📝 My Folded Prediction</span><span class="fpill" id="fold-lbl">TAP TO UNFOLD</span></div>
+          <div class="fsec">
+            <p style="font-size:16.5px;font-weight:700">“I think <span style="background:#fff;padding:1px 7px;border:2px solid var(--ink);border-radius:8px">movement</span> is my strongest area, although I don’t consider any of the three particularly good.”</p>
+          </div>
+        </div>
+      </div>
+      <div class="hstage pop" style="transition-delay:.16s">
+        <canvas id="hero-c"></canvas>
+        <div class="scap"><span>LIVE CARTOON DOODLES · MOVE · SLEEP · WATER</span><strong style="color:var(--ink)">3–4L WATER/DAY!</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-week" class="obs">
+    <div class="stag pop">STEP 2 · MY 7-DAY HABIT LOG</div>
+    <h2 class="wipe">WHAT MY WEEK ACTUALLY LOOKED LIKE</h2>
+    <p class="lead pop" style="margin-bottom:16px">Here is what I logged from my real routine across typical school days and days off.</p>
+    <div class="twrap pop" style="transition-delay:.1s">
+      <table>
+        <thead><tr><th>Habit Area</th><th>What I Actually Do</th><th>School Day vs. Day Off</th><th>Key Number</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rico">🤸 Movement</span></td><td>Basic calisthenics: push-ups, pull-ups, and balance tricks (inconsistent).</td><td>Done on some days for 10–20 min; skipped on busy days.</td><td><strong>10–20 min</strong> / session</td></tr>
+          <tr><td><span class="rico">😴 Sleep</span></td><td>I usually go to bed late around <strong>23:30–00:00</strong>.</td><td>School days require an early wake-up <span class="est">~07:00 est.</span>; days off allow catching up.</td><td><strong>23:30–00:00</strong> bedtime</td></tr>
+          <tr><td><span class="rico">🍽️ Food</span></td><td>Whatever the school cafeteria serves, plus occasional sweet drinks (mostly Tassay).</td><td>Cafeteria meals on school days; mixed meals on days off.</td><td><strong>Occasional</strong> sweet drinks</td></tr>
+          <tr style="background:#E8FFF5"><td><span class="rico">💧 Water</span></td><td>I drink plain water steadily throughout every single day.</td><td>Consistent hydration on both school days and days off.</td><td><strong>3–4 litres</strong> / day</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-research" class="obs">
+    <div class="stag pop">STEP 3 · PUBLISHED GUIDANCE &amp; RATINGS (0–3)</div>
+    <h2 class="wipe">HOW MY HABITS COMPARE TO SCIENCE</h2>
+    <p class="lead pop" style="margin-bottom:18px">I compared my three habit areas against official WHO, CDC, and Health Canada guidance. Click any 0–3 rating to test how the score reacts!</p>
+    <div class="rgrid">
+      <article class="card peach pop" style="transition-delay:.08s">
+        <h3>🤸 Movement</h3>
+        <p style="font-size:14px;color:var(--mt)">WHO Target (Teens 5–17): <strong>60 min/day</strong> moderate-to-vigorous + <strong>3x/week</strong> muscle &amp; bone strengthening.</p>
+        <canvas class="mcv" id="cv-move"></canvas>
+        <p style="font-size:14.5px"><strong>My Finding:</strong> My calisthenics (push-ups, pull-ups, balance) train strength, <strong>but</strong> 10–20 inconsistent minutes is well below 60 daily minutes.</p>
+        <div class="rrow"><span style="font-family:var(--fd);font-weight:700;font-size:14px">My Rating:</span><div class="rbtns" data-area="move"><button class="rbtn" data-v="0">0</button><button class="rbtn active" data-v="1">1</button><button class="rbtn" data-v="2">2</button><button class="rbtn" data-v="3">3</button></div></div>
+        <a class="slink" href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity" target="_blank" rel="noopener">Source: WHO Physical Activity ↗</a>
+      </article>
+
+      <article class="card sky pop" style="transition-delay:.16s">
+        <h3>😴 Sleep</h3>
+        <p style="font-size:14px;color:var(--mt)">CDC Target (Teens 13–18): <strong>8–10 hours</strong> per 24 hours on a regular schedule.</p>
+        <canvas class="mcv" id="cv-sleep"></canvas>
+        <p style="font-size:14.5px"><strong>My Finding:</strong> Going to bed at <strong>23:30–00:00</strong> on school nights leaves under 8 hours before early classes, creating sleep debt.</p>
+        <div class="rrow"><span style="font-family:var(--fd);font-weight:700;font-size:14px">My Rating:</span><div class="rbtns" data-area="sleep"><button class="rbtn" data-v="0">0</button><button class="rbtn active" data-v="1">1</button><button class="rbtn" data-v="2">2</button><button class="rbtn" data-v="3">3</button></div></div>
+        <a class="slink" href="https://www.cdc.gov/healthy-schools/sleep/index.html" target="_blank" rel="noopener">Source: CDC Teen Sleep ↗</a>
+      </article>
+
+      <article class="card mint pop" style="transition-delay:.24s">
+        <h3>🥗 Food &amp; Hydration</h3>
+        <p style="font-size:14px;color:var(--mt)">Health Canada: Eat varied veggies, fruit &amp; whole grains; make <strong>water your drink of choice</strong>; limit sugary drinks.</p>
+        <canvas class="mcv" id="cv-food"></canvas>
+        <p style="font-size:14.5px"><strong>My Finding:</strong> Drinking <strong>3–4L of water daily</strong> is a huge strength, though cafeteria variety and sweet Tassay drinks need work.</p>
+        <div class="rrow"><span style="font-family:var(--fd);font-weight:700;font-size:14px">My Rating:</span><div class="rbtns" data-area="food"><button class="rbtn" data-v="0">0</button><button class="rbtn" data-v="1">1</button><button class="rbtn active" data-v="2">2</button><button class="rbtn" data-v="3">3</button></div></div>
+        <a class="slink" href="https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/eat-variety.html" target="_blank" rel="noopener">Source: Health Canada Guide ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="sec-score" class="obs">
+    <div class="stag pop">STEP 4 · WEEKLY HABITS SCORE &amp; REVEAL</div>
+    <h2 class="wipe">DID THE EVIDENCE MATCH MY PREDICTION?</h2>
+    <div class="sbox pop" style="transition-delay:.12s">
+      <canvas id="score-c"></canvas>
+      <div>
+        <div style="font-family:var(--fm);font-size:12px;font-weight:700;color:var(--mt)">MY WEEKLY HABITS SCORE</div>
+        <div class="bscore" id="score-big">4 / 10</div>
+        <div class="fpil" id="score-f">(1 + 1 + 2) ÷ 9 × 10 = 4.44 → 4/10</div>
+        <div class="vban" id="verdict">Plot twist! I predicted Movement was strongest—and it IS decent for strength—but my 3–4L daily water habit actually gave Food &amp; Hydration my highest rating (2/3)! Still, my overall hunch was right: none of the three are great yet.</div>
+        <div style="margin-top:14px"><button class="pbtn" id="b-rev">🎉 Replay Score Reveal!</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-change" class="obs">
+    <div class="stag pop">STEP 5 · PORTFOLIO REFLECTION &amp; ONE CHANGE</div>
+    <h2 class="wipe">STRENGTH, DATA LIMIT &amp; MY SLEEP FIX</h2>
+    <div class="twocol">
+      <div class="card mint pop" style="transition-delay:.08s">
+        <h3>💪 One Strength of My Data</h3>
+        <p>I recorded honest, specific personal facts—my exact bedtime window (<strong>23:30–00:00</strong>), exact calisthenics moves (<strong>push-ups, pull-ups, balance tricks</strong> for 10–20 min), and daily water volume (<strong>3–4 litres</strong>).</p>
+      </div>
+      <div class="card cream pop" style="transition-delay:.16s">
+        <h3>🔍 One Limit of My Data</h3>
+        <p>I did not record exact wake-up times, how many days out of seven I exercised, or a meal-by-meal log of school days vs. days off. More precise tracking would make my score even fairer.</p>
+      </div>
+    </div>
+    <div class="card sky pop" style="margin-top:18px;transition-delay:.22s">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+        <div><h3>🌙 My One Realistic Change: Fixing My Sleep Schedule</h3><p style="color:var(--mt)">Instead of changing everything at once, I am committing to a step-by-step sleep reset.</p></div>
+        <button class="pbtn on" id="b-com">✓ Challenge Active!</button>
+      </div>
+      <div class="csteps">
+        <div class="cstep"><span class="wk">RULE 1 · CURFEW</span><strong>23:00 Screens Off</strong><p style="font-size:14px;color:var(--mt);margin-top:4px">Put my phone down 30 minutes earlier instead of staying up past midnight.</p></div>
+        <div class="cstep"><span class="wk">RULE 2 · TARGET</span><strong>22:45 Lights Out</strong><p style="font-size:14px;color:var(--mt);margin-top:4px">Shift bedtime 45–60 minutes earlier to reach the CDC 8-hour minimum.</p></div>
+        <div class="cstep"><span class="wk">RULE 3 · BONUS</span><strong>Water Over Sweet</strong><p style="font-size:14px;color:var(--mt);margin-top:4px">Stick to plain water in the evening instead of sweet Tassay drinks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-grammar" class="obs">
+    <div class="stag pop">ASSESSMENT READY · PASSIVE SENTENCES (3+ REQUIRED)</div>
+    <h2 class="wipe">KEY SENTENCES FOR MY LIVE TALK</h2>
+    <p class="lead pop" style="margin-bottom:12px">Built directly from our rubric’s passive sentence starters in first person:</p>
+    <div class="pgrid pop" style="transition-delay:.12s">
+      <div class="pcard">1. “My weekly habits <mark>were tracked</mark> over seven days across movement, sleep, and food.”</div>
+      <div class="pcard">2. “The score <mark>was calculated</mark> using the (total ÷ 9) × 10 formula and rounded to a whole number.”</div>
+      <div class="pcard">3. “School days and days off <mark>were compared</mark> to see how consistent my bedtime really was.”</div>
+      <div class="pcard">4. “More information <mark>would be needed</mark> to measure exact cafeteria nutrients and wake-up times.”</div>
+    </div>
+  </section>
+</main>
+
+<aside id="cue">
+  <div class="chead"><span>🎤 Quick Speaking Cues</span><span style="cursor:pointer;font-size:13px" id="cue-x">[Close N]</span></div>
+  <ol style="padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+    <li><strong>Predict:</strong> I predicted movement was strongest, even though none were great.</li>
+    <li><strong>Findings + Sources:</strong> Calisthenics (10–20m) vs WHO 60m; Sleep (23:30–00:00) vs CDC 8–10h; Cafeteria + 3–4L water vs Health Canada.</li>
+    <li><strong>Score &amp; Passive:</strong> <em>“The score was calculated using...”</em> → Reveal <strong>4/10</strong>!</li>
+    <li><strong>Strength/Limit + Change:</strong> Honest numbers vs missing wake-up times → <strong>Fixing my sleep schedule</strong>!</li>
+  </ol>
+</aside>
+
+<script>
+// Cross-browser rounded rect helper
+function rRect(g,x,y,w,h,r){
+  if(g.roundRect){g.beginPath();g.roundRect(x,y,w,h,r);return;}
+  g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
+}
+
+const bgC=document.getElementById('bg-c'),bgG=bgC.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),mx=.5,my=.5;
+addEventListener('mousemove',e=>{mx=e.clientX/W;my=e.clientY/H;});
+
+const doodles=Array.from({length:24},(_,i)=>({x:Math.random(),y:Math.random(),sz:8+Math.random()*11,spd:.008+Math.random()*.015,rot:Math.random()*Math.PI*2,type:i%4,col:['#FFD166','#4CC9F0','#06D6A0','#FF85A1'][i%4]}));
+const confetti=[];
+function popConfetti(){
+  const c=document.getElementById('score-c');if(!c)return;
+  const r=c.getBoundingClientRect();
+  for(let i=0;i<36;i++){
+    confetti.push({x:r.left+r.width*.5,y:r.top+r.height*.55,vx:(Math.random()-.5)*11,vy:-4-Math.random()*8,sz:5+Math.random()*6,col:['#FF5D5D','#4CC9F0','#06D6A0','#FFD166','#FF85A1'][i%5],life:1});
+  }
+}
+
+function resize(){
+  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+  ['bg-c','hero-c','cv-move','cv-sleep','cv-food','score-c'].forEach(id=>{
+    const c=document.getElementById(id);if(!c)return;
+    const r=id==='bg-c'?{width:W,height:H}:c.getBoundingClientRect();
+    c.width=Math.max(1,Math.floor(r.width*DPR));c.height=Math.max(1,Math.floor(r.height*DPR));
+    c.getContext('2d').setTransform(DPR,0,0,DPR,0,0);
+  });
+}
+let rT=null;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(resize,80);});
+
+function drawHero(t){
+  const c=document.getElementById('hero-c'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,s=t/1000;
+  g.clearRect(0,0,w,h);
+  g.fillStyle='#FFE5B4';g.fillRect(0,h-40,w,40);g.strokeStyle='#1A1A2E';g.lineWidth=3;
+  g.beginPath();g.moveTo(0,h-40);g.lineTo(w,h-40);g.stroke();
+
+  // Calisthenics Character
+  const px=w*.2,bob=Math.abs(Math.sin(s*2.8))*15,py=h-52-bob;
+  g.save();
+  g.fillStyle='rgba(26,26,46,.16)';g.beginPath();g.ellipse(px,h-40,26-bob*.4,5,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#FF5D5D';g.strokeStyle='#1A1A2E';g.lineWidth=3;
+  rRect(g,px-21,py-50,42,46,16);g.fill();g.stroke();
+  g.fillStyle='#FFD166';g.fillRect(px-21,py-40,42,8);g.strokeRect(px-21,py-40,42,8);
+  const ex=(mx-.5)*4,ey=(my-.5)*3;
+  g.fillStyle='#1A1A2E';g.beginPath();g.arc(px-8+ex,py-23+ey,3,0,Math.PI*2);g.arc(px+8+ex,py-23+ey,3,0,Math.PI*2);g.fill();
+  g.beginPath();g.moveTo(px-32,py-60);g.lineTo(px+32,py-60);g.stroke();
+  g.fillStyle='#4CC9F0';g.fillRect(px-38,py-68,9,16);g.strokeRect(px-38,py-68,9,16);g.fillRect(px+29,py-68,9,16);g.strokeRect(px+29,py-68,9,16);
+  g.font='700 11px "Space Mono",monospace';g.fillStyle='#1A1A2E';g.textAlign='center';g.fillText('10-20m',px,h-16);g.restore();
+
+  // Sleepy Moon
+  const sx=w*.5,sy=h*.44+Math.sin(s*1.8)*7;
+  g.save();g.fillStyle='#4CC9F0';g.strokeStyle='#1A1A2E';g.lineWidth=3;
+  g.beginPath();g.arc(sx,sy,32,0,Math.PI*2);g.fill();g.stroke();
+  g.beginPath();g.arc(sx-10,sy-2,6,.1,Math.PI-.1);g.stroke();g.beginPath();g.arc(sx+10,sy-2,6,.1,Math.PI-.1);g.stroke();
+  g.fillStyle='#FF85A1';g.beginPath();g.arc(sx,sy+13,5+Math.sin(s*2)*1.5,0,Math.PI*2);g.fill();g.stroke();
+  for(let k=0;k<3;k++){const f=(s*.55+k*.33)%1;g.globalAlpha=1-f;g.font=`700 ${13+k*3}px Fredoka,sans-serif`;g.fillStyle='#8338EC';g.fillText('Z',sx+24+k*9+Math.sin(f*6)*4,sy-22-f*44);}
+  g.globalAlpha=1;g.font='700 11px "Space Mono",monospace';g.fillStyle='#1A1A2E';g.textAlign='center';g.fillText('23:30-00:00',sx,h-16);g.restore();
+
+  // 3-4L Water Bottle
+  const wx=w*.8,wy=h-48,sl=Math.sin(s*3.2)*5;
+  g.save();g.fillStyle='#fff';g.strokeStyle='#1A1A2E';g.lineWidth=3;
+  rRect(g,wx-23,wy-74,46,72,13);g.fill();g.stroke();
+  g.save();rRect(g,wx-21,wy-72,42,68,11);g.clip();
+  g.fillStyle='#06D6A0';g.beginPath();g.moveTo(wx-23,wy-46+sl);g.quadraticCurveTo(wx,wy-54-sl,wx+23,wy-46+sl);g.lineTo(wx+23,wy);g.lineTo(wx-23,wy);g.closePath();g.fill();g.restore();
+  g.fillStyle='#FFD166';g.fillRect(wx-11,wy-85,22,11);g.strokeRect(wx-11,wy-85,22,11);
+  g.fillStyle='#1A1A2E';g.beginPath();g.arc(wx-8,wy-29,3,0,Math.PI*2);g.arc(wx+8,wy-29,3,0,Math.PI*2);g.fill();
+  g.beginPath();g.arc(wx,wy-24,6.5,.2,Math.PI-.2);g.stroke();
+  g.font='700 11px "Space Mono",monospace';g.fillStyle='#1A1A2E';g.textAlign='center';g.fillText('3-4L WATER',wx,h-16);g.restore();
+}
+
+function drawMinis(t){
+  const s=t/1000;
+  // Move
+  const cm=document.getElementById('cv-move'),gm=cm.getContext('2d'),mw=cm.clientWidth,mh=cm.clientHeight;
+  gm.clearRect(0,0,mw,mh);
+  [{l:'ME (~15m)',v:.25,c:'#FF5D5D',y:30},{l:'WHO (60m)',v:1,c:'#06D6A0',y:80}].forEach(b=>{
+    gm.font='700 11px "Space Mono",monospace';gm.fillStyle='#1A1A2E';gm.fillText(b.l,12,b.y+19);
+    gm.fillStyle='#F3F4F6';gm.strokeStyle='#1A1A2E';gm.lineWidth=2.5;rRect(gm,98,b.y,mw-112,28,9);gm.fill();gm.stroke();
+    gm.fillStyle=b.c;rRect(gm,98,b.y,Math.max(18,(mw-112)*b.v),28,9);gm.fill();gm.stroke();
+  });
+  gm.font='700 10.5px "Space Mono",monospace';gm.fillStyle='#FF5D5D';gm.fillText('GAP: -45 MIN/DAY (+ INCONSISTENT)',12,mh-12);
+
+  // Sleep
+  const cs=document.getElementById('cv-sleep'),gs=cs.getContext('2d'),sw=cs.clientWidth,sh=cs.clientHeight,x0=18,tw=sw-36,by=50;
+  gs.clearRect(0,0,sw,sh);
+  gs.fillStyle='#F3F4F6';gs.strokeStyle='#1A1A2E';gs.lineWidth=2.5;rRect(gs,x0,by,tw,32,10);gs.fill();gs.stroke();
+  gs.fillStyle='rgba(6,214,160,.35)';gs.fillRect(x0+4,by+3,tw*.9,26);
+  const ms=x0+tw*.22;gs.fillStyle='#4CC9F0';gs.strokeStyle='#1A1A2E';rRect(gs,ms,by+4,tw*.68,24,8);gs.fill();gs.stroke();
+  gs.font='700 10.5px "Space Mono",monospace';gs.fillStyle='#1A1A2E';
+  gs.fillText('22:00 (CDC)',x0,38);gs.fillText('23:45 (ME)',ms,by+50);gs.fillText('~07:00',x0+tw-44,38);
+  gs.fillStyle='#8338EC';gs.fillText('EST: ~7-7.5h < CDC 8-10h',x0,sh-12);
+
+  // Food & Water
+  const cf=document.getElementById('cv-food'),gf=cf.getContext('2d'),fw=cf.clientWidth,fh=cf.clientHeight;
+  gf.clearRect(0,0,fw,fh);
+  for(let i=0;i<4;i++){
+    const gx=18+i*36,gy=34,wv=Math.sin(s*3+i)*3;
+    gf.fillStyle='#fff';gf.strokeStyle='#1A1A2E';gf.lineWidth=2.5;rRect(gf,gx,gy,26,56,6);gf.fill();gf.stroke();
+    gf.fillStyle='#06D6A0';gf.fillRect(gx+3,gy+12+wv,20,41-wv);
+  }
+  gf.font='700 11px "Space Mono",monospace';gf.fillStyle='#1A1A2E';gf.fillText('3-4L WATER = WIN!',18,22);
+  gf.fillText('CAFETERIA +',172,56);gf.fillStyle='#FF5D5D';gf.fillText('TASSAY SWEET',172,74);
+  gf.fillStyle='#565A75';gf.fillText('NEEDS MORE VEGGIES',18,fh-12);
+}
+
+let ratings={move:1,sleep:1,food:2},animScore=4,targetScore=4;
+function drawScore(){
+  const c=document.getElementById('score-c'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
+  g.clearRect(0,0,w,h);animScore+=(targetScore-animScore)*.09;
+  const cx=w/2,cy=h*.72,rad=Math.min(w*.36,h*.56);
+  g.lineWidth=24;g.lineCap='round';g.strokeStyle='#E5E7EB';g.beginPath();g.arc(cx,cy,rad,Math.PI,Math.PI*2);g.stroke();
+  const fr=Math.max(.02,animScore/10);g.strokeStyle=animScore>=7?'#06D6A0':animScore>=5?'#FFD166':'#FF5D5D';
+  g.beginPath();g.arc(cx,cy,rad,Math.PI,Math.PI+Math.PI*fr);g.stroke();
+  g.lineWidth=3;g.strokeStyle='#1A1A2E';g.beginPath();g.arc(cx,cy,rad+12,Math.PI,Math.PI*2);g.stroke();
+  g.beginPath();g.arc(cx,cy,rad-12,Math.PI,Math.PI*2);g.stroke();
+  const ang=Math.PI+Math.PI*fr;g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(ang)*(rad-6),cy+Math.sin(ang)*(rad-6));g.stroke();
+  g.fillStyle='#FFD166';g.beginPath();g.arc(cx,cy,10,0,Math.PI*2);g.fill();g.stroke();
+  g.font='700 22px Fredoka,sans-serif';g.fillStyle='#1A1A2E';g.textAlign='center';g.fillText(`${Math.round(animScore)} / 10`,cx,cy-32);
+  g.font='700 11px "Space Mono",monospace';g.fillStyle='#565A75';g.fillText(`M:${ratings.move}  S:${ratings.sleep}  F:${ratings.food}`,cx,h-14);g.textAlign='left';
+}
+
+function updateScore(){
+  const tot=ratings.move+ratings.sleep+ratings.food,raw=(tot/9)*10,rnd=Math.round(raw);
+  targetScore=rnd;document.getElementById('score-big').textContent=`${rnd} / 10`;
+  document.getElementById('score-f').textContent=`(${ratings.move} + ${ratings.sleep} + ${ratings.food}) ÷ 9 × 10 = ${raw.toFixed(2)} → ${rnd}/10`;
+  const v=document.getElementById('verdict'),mxv=Math.max(ratings.move,ratings.sleep,ratings.food);
+  if(ratings.move===mxv&&ratings.move>ratings.food&&ratings.move>ratings.sleep)
+    v.textContent=`Prediction MATCHED! Movement (${ratings.move}/3) scored highest, just like I predicted—while sleep and food still need work.`;
+  else if(ratings.food>=ratings.move&&ratings.food>=ratings.sleep)
+    v.textContent=`Plot twist! I predicted Movement was strongest, but my 3–4L daily water habit pushed Food & Hydration (${ratings.food}/3) to tie or beat Movement (${ratings.move}/3)! Still, none are at 3/3 yet.`;
+  else v.textContent=`With ${rnd}/10 overall, fixing my sleep schedule gives me the clearest boost.`;
+}
+
+document.querySelectorAll('.rbtns').forEach(gr=>{
+  const area=gr.dataset.area;
+  gr.querySelectorAll('.rbtn').forEach(b=>b.onclick=()=>{
+    gr.querySelectorAll('.rbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    ratings[area]=Number(b.dataset.v);updateScore();
+    const card=b.closest('.card');card.classList.remove('boing');void card.offsetWidth;card.classList.add('boing');
+  });
+});
+
+document.getElementById('b-rev').onclick=()=>{
+  animScore=0;popConfetti();
+  const box=document.querySelector('.sbox');box.classList.remove('boing');void box.offsetWidth;box.classList.add('boing');
+};
+
+const fold=document.getElementById('fold');
+fold.onclick=()=>{fold.classList.toggle('open');document.getElementById('fold-lbl').textContent=fold.classList.contains('open')?'FOLD BACK':'TAP TO UNFOLD';};
+
+const bCom=document.getElementById('b-com');
+bCom.onclick=()=>{bCom.classList.toggle('on');bCom.textContent=bCom.classList.contains('on')?'✓ Challenge Active!':'Accept Sleep Challenge';};
+
+(function loop(now){
+  bgG.fillStyle='#FFFDF5';bgG.fillRect(0,0,W,H);
+  bgG.strokeStyle='rgba(26,26,46,0.045)';bgG.lineWidth=1;bgG.beginPath();
+  for(let x=0;x<W;x+=44){bgG.moveTo(x,0);bgG.lineTo(x,H);}for(let y=0;y<H;y+=44){bgG.moveTo(0,y);bgG.lineTo(W,y);}bgG.stroke();
+  doodles.forEach(d=>{
+    const yy=((d.y-now*.00004*d.spd*40)%1+1)%1*H,xx=d.x*W+Math.sin(now*.0008+d.rot)*12;
+    bgG.save();bgG.translate(xx,yy);bgG.rotate(d.rot+now*.0003);bgG.globalAlpha=.35;bgG.fillStyle=d.col;bgG.strokeStyle='#1A1A2E';bgG.lineWidth=1.8;
+    if(d.type===0){bgG.beginPath();bgG.arc(0,0,d.sz*.45,0,Math.PI*2);bgG.fill();bgG.stroke();}
+    else if(d.type===1){bgG.beginPath();bgG.moveTo(0,-d.sz*.6);bgG.quadraticCurveTo(d.sz*.6,d.sz*.4,0,d.sz*.6);bgG.quadraticCurveTo(-d.sz*.6,d.sz*.4,0,-d.sz*.6);bgG.fill();bgG.stroke();}
+    else if(d.type===2){bgG.font=`700 ${Math.round(d.sz*1.1)}px Fredoka,sans-serif`;bgG.fillText('Z',-4,4);}
+    else{bgG.fillRect(-d.sz*.4,-d.sz*.4,d.sz*.8,d.sz*.8);bgG.strokeRect(-d.sz*.4,-d.sz*.4,d.sz*.8,d.sz*.8);}
+    bgG.restore();
+  });
+  for(let i=confetti.length-1;i>=0;i--){
+    const p=confetti[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.life-=.018;
+    if(p.life<=0){confetti.splice(i,1);continue;}
+    bgG.save();bgG.globalAlpha=p.life;bgG.fillStyle=p.col;bgG.strokeStyle='#1A1A2E';bgG.lineWidth=1.5;
+    bgG.fillRect(p.x,p.y,p.sz,p.sz);bgG.strokeRect(p.x,p.y,p.sz,p.sz);bgG.restore();
+  }
+  drawHero(now);drawMinis(now);drawScore();
+  requestAnimationFrame(loop);
+})(performance.now());
+
+// Scroll spy + wipe/pop reveal
+const navLinks=[...document.querySelectorAll('.nav a')];
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in-view');
+      const id=e.target.id;
+      navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));
+    }
+  });
+},{threshold:.18});
+document.querySelectorAll('.obs').forEach(s=>obs.observe(s));
+
+const cwD=document.getElementById('cw-d');
+function replayAll(){
+  document.body.classList.add('wobble');cwD.setAttribute('scale','7');
+  setTimeout(()=>{cwD.setAttribute('scale','0');document.body.classList.remove('wobble');},220);
+  document.querySelectorAll('.obs').forEach(s=>s.classList.remove('in-view'));
+  setTimeout(()=>{
+    document.querySelectorAll('.obs').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)s.classList.add('in-view');});
+  },50);
+  animScore=0;popConfetti();
+}
+document.getElementById('b-rep').onclick=replayAll;
+
+const cue=document.getElementById('cue');
+function toggleCue(){cue.classList.toggle('open');document.getElementById('b-notes').classList.toggle('on',cue.classList.contains('open'));}
+document.getElementById('b-notes').onclick=toggleCue;document.getElementById('cue-x').onclick=toggleCue;
+document.getElementById('b-clean').onclick=()=>document.body.classList.toggle('clean');
+
+addEventListener('keydown',e=>{
+  if('rRкК'.includes(e.key))replayAll();
+  else if('nNтТ'.includes(e.key))toggleCue();
+  else if(e.key==='Tab'){e.preventDefault();document.body.classList.toggle('clean');}
+});
+
+resize();updateScore();
+</script>
+</body>
+</html>
