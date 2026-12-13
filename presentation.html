@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OFFLINE SUSPECTS — Netflix Original Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#030305;--sf:rgba(11,12,17,.84);--bd:rgba(255,255,255,.12);--tx:#f4f4f6;--mt:#8b909e;--rd:#e50914;--yl:#fcec0c;--cy:#00f5a0;--vl:#a78bfa;--bl:#38bdf8;--ac:#e50914;--fd:'Bebas Neue','Impact',sans-serif;--fs:'Space Grotesk',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:var(--bg);color:var(--tx);font-family:var(--fs);overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+  #bg-c,#st-c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #bg-c{z-index:0;transition:transform .05s linear,filter .05s linear} #st-c{z-index:1}
+  #bg-c.gx-a{transform:translate(-3px,1px) skewX(.4deg);filter:drop-shadow(3px 0 0 rgba(229,9,20,.45)) drop-shadow(-3px 0 0 rgba(0,245,160,.45))}
+  #bg-c.gx-b{transform:translate(3px,-1px) skewX(-.5deg);filter:drop-shadow(-4px 0 0 rgba(252,236,12,.4)) drop-shadow(4px 0 0 rgba(229,9,20,.4))}
+  #warp-overlay{position:fixed;left:0;width:100%;opacity:0;pointer-events:none;z-index:5}
+  .scanlines{position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,0,.16) 3px)}
+  .hud-t,.hud-b{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;font-family:var(--fm);font-size:11px;letter-spacing:.1em;text-transform:uppercase;transition:opacity .25s,transform .25s}
+  .hud-t{top:0;background:linear-gradient(to bottom,rgba(3,3,5,.92),transparent)} .hud-b{bottom:0;background:linear-gradient(to top,rgba(3,3,5,.95),transparent);gap:14px}
+  body.ui-off .hud-t{opacity:0;transform:translateY(-16px);pointer-events:none} body.ui-off .hud-b{opacity:0;transform:translateY(16px);pointer-events:none} body.ui-off #notes-d{opacity:0;pointer-events:none}
+  .brand,.hctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .nfx{background:var(--rd);color:#fff;font-weight:700;padding:4px 9px;letter-spacing:.16em} .hmeta{color:var(--mt)} .hmeta strong{color:var(--tx)}
+  .tbox{display:flex;align-items:center;gap:7px;border:1px solid var(--bd);background:rgba(10,11,15,.82);padding:5px 10px;cursor:pointer}
+  .tdot{width:7px;height:7px;border-radius:50%;background:var(--mt)}
+  .tbox.run .tdot{background:var(--rd);box-shadow:0 0 8px var(--rd);animation:blink 1s infinite}
+  .tbox.ok{border-color:rgba(0,245,160,.6);color:var(--cy)} .tbox.ok .tdot{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+  .tbox.over{border-color:rgba(229,9,20,.75);color:var(--rd)}
+  .btn{appearance:none;background:rgba(14,15,22,.82);border:1px solid var(--bd);color:var(--tx);font-family:var(--fm);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--ac);background:rgba(255,255,255,.07)} .btn.on{border-color:var(--yl);color:var(--yl);background:rgba(252,236,12,.08)}
+  .snav{display:flex;gap:5px;flex:1;max-width:680px}
+  .nseg{flex:1;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.09);background:rgba(12,13,18,.72);color:var(--mt);font-family:var(--fm);font-size:10px;cursor:pointer;position:relative;overflow:hidden}
+  .nseg:hover{border-color:rgba(255,255,255,.3);color:var(--tx)} .nseg.active{border-color:var(--ac);color:#fff;background:rgba(255,255,255,.06)}
+  .nseg .fill{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--ac)} .nseg.active .fill{width:100%}
+  .hints{color:var(--mt);font-size:10px;white-space:nowrap} .hints kbd{border:1px solid rgba(255,255,255,.22);padding:1px 4px;color:var(--tx);font-size:9.5px;margin-right:3px}
+  #deck{position:fixed;inset:0;z-index:10;pointer-events:none}
+  .scene{position:absolute;inset:0;padding:68px 6vw 64px;display:none;flex-direction:column;justify-content:center}
+  .scene.active{display:flex;pointer-events:auto}
+  .anim{opacity:0} .scene.active .anim.show{opacity:1;transition:opacity .24s ease}
+  .anim-up{opacity:0;transform:translateY(16px)} .scene.active .anim-up.show{opacity:1;transform:translateY(0);transition:opacity .34s ease,transform .44s cubic-bezier(.16,1,.3,1)}
+  .wipe{clip-path:inset(0 100% 0 0);opacity:1!important} .scene.active .wipe.go{animation:wipeIn .5s cubic-bezier(.16,1,.3,1) forwards}
+  @keyframes wipeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.25}}
+  @keyframes gHit{0%{transform:translate(0)}25%{transform:translate(-3px,1px);text-shadow:3px 0 var(--rd),-3px 0 var(--cy)}50%{transform:translate(2px,-1px);text-shadow:-2px 0 var(--yl),2px 0 var(--rd)}100%{transform:translate(0)}}
+  .g-hit{animation:gHit .25s steps(2) 1}
+  .sup{font-family:var(--fm);font-size:clamp(11px,1.05vw,13px);letter-spacing:.2em;text-transform:uppercase;color:var(--mt);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .sup .idx{color:var(--ac);font-weight:700} .sup .rule{width:34px;height:1px;background:var(--ac);display:inline-block}
+  h1.hero{font-family:var(--fd);font-size:clamp(64px,11.5vw,148px);line-height:.86;letter-spacing:.02em} h1.hero .red{color:var(--rd);display:block}
+  h2.stitle{font-family:var(--fd);font-size:clamp(40px,5.6vw,80px);line-height:.94;letter-spacing:.02em;margin-bottom:16px}
+  .panel{background:var(--sf);border:1px solid var(--bd);backdrop-filter:blur(8px);padding:18px 20px;position:relative}
+  .panel::before{content:"";position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid var(--ac);border-left:2px solid var(--ac)}
+  .s1-g{display:grid;grid-template-columns:1.35fr .78fr;gap:30px;align-items:end;max-width:1260px}
+  .combo{display:inline-flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;padding:10px 16px;border:1px solid rgba(255,255,255,.16);background:rgba(10,11,16,.78);font-family:var(--fm);font-size:clamp(12px,1.2vw,15px)}
+  .combo .a{color:var(--yl);font-weight:700} .combo .x{color:var(--rd);font-weight:700} .combo .b{color:var(--cy);font-weight:700}
+  .spec{font-family:var(--fm);font-size:12px} .spec-r{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+  .spec-r:last-child{border:none} .spec-k{color:var(--mt)} .spec-v{font-weight:600;text-align:right}
+  .cta{margin-top:20px;font-family:var(--fm);font-size:12px;color:var(--yl);letter-spacing:.14em;cursor:pointer;display:inline-block}
+  .duo{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch;max-width:1200px}
+  .ccard{background:rgba(10,11,16,.84);border:1px solid var(--bd);padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between}
+  .ccard.ar{border-top:3px solid var(--yl)} .ccard.ma{border-top:3px solid var(--cy)}
+  .ctag{font-family:var(--fm);font-size:11px;letter-spacing:.15em;margin-bottom:5px} .ccard.ar .ctag{color:var(--yl)} .ccard.ma .ctag{color:var(--cy)}
+  .cname{font-family:var(--fd);font-size:clamp(36px,4.3vw,56px);line-height:.95;margin-bottom:4px} .crole{color:var(--mt);font-size:13px;margin-bottom:14px;font-family:var(--fm)}
+  .traits{list-style:none;display:flex;flex-direction:column;gap:9px} .traits li{font-size:clamp(13.5px,1.2vw,16px);line-height:1.4;padding-left:16px;position:relative}
+  .traits li::before{content:"▸";position:absolute;left:0;color:var(--mt)} .ccard.ar strong{color:var(--yl)} .ccard.ma strong{color:var(--cy)}
+  .cfoot{margin-top:16px;font-family:var(--fm);font-size:10.5px;color:var(--mt)}
+  .vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--fm)}
+  .vs-b{border:1px solid var(--rd);color:var(--rd);padding:8px 11px;font-weight:700;font-size:15px;background:rgba(229,9,20,.09)}
+  .vs-m{font-size:10px;color:var(--mt);writing-mode:vertical-rl;letter-spacing:.16em}
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:stretch;max-width:1260px}
+  .steps{display:flex;flex-direction:column;gap:11px;justify-content:center}
+  .step{display:grid;grid-template-columns:46px 1fr;gap:12px;padding:12px 15px;background:rgba(12,13,19,.82);border:1px solid rgba(255,255,255,.09);border-left:2px solid var(--ac);transition:.2s}
+  .step:hover{transform:translateX(4px);border-color:rgba(255,255,255,.28);border-left-color:var(--ac)}
+  .snum{font-family:var(--fm);font-size:12px;font-weight:700;color:var(--ac);padding-top:2px}
+  .sbody h3{font-family:var(--fm);font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+  .sbody p{font-size:clamp(13.5px,1.15vw,15.5px);color:#d6d9e2;line-height:1.42} .sbody strong{color:#fff}
+  .slot{min-height:290px;border:1px dashed rgba(255,255,255,.13);background:rgba(6,7,11,.45);display:flex;align-items:flex-end;justify-content:flex-end;padding:10px 12px}
+  .slot-lbl{font-family:var(--fm);font-size:10.5px;color:var(--mt);letter-spacing:.12em}
+  .alert-b{display:inline-flex;align-items:center;gap:9px;background:rgba(229,9,20,.14);border:1px solid var(--rd);color:#ff6b72;padding:5px 11px;font-family:var(--fm);font-size:11px;letter-spacing:.14em;margin-bottom:10px;width:fit-content}
+  .adot{width:8px;height:8px;border-radius:50%;background:var(--rd);animation:blink .6s infinite}
+  .twist{background:rgba(12,13,18,.88);border:1px solid rgba(252,236,12,.42);padding:24px 26px;position:relative;align-self:center}
+  .twist::after{content:"DECRYPTED";position:absolute;top:14px;right:16px;font-family:var(--fm);font-size:10px;color:var(--cy);border:1px solid var(--cy);padding:2px 7px;letter-spacing:.14em}
+  .tquote{font-size:clamp(17.5px,1.8vw,24px);line-height:1.4;font-weight:500;margin-bottom:16px;padding-top:10px} .tquote span{color:var(--yl);font-weight:700}
+  .mpills{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--fm);font-size:11px;color:var(--mt)}
+  .mpill{border:1px solid rgba(255,255,255,.14);padding:5px 9px;background:rgba(255,255,255,.03)} .mpill strong{color:var(--cy)}
+  .audit{max-width:1180px;width:100%;display:flex;flex-direction:column;gap:11px}
+  .ahead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+  .rbadges{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--fm);font-size:10.5px} .rb{border:1px solid rgba(0,245,160,.45);color:var(--cy);background:rgba(0,245,160,.08);padding:4px 8px}
+  .fbar{display:flex;flex-wrap:wrap;gap:6px}
+  .gbtn{appearance:none;background:rgba(14,15,22,.85);border:1px solid rgba(255,255,255,.15);color:var(--mt);font-family:var(--fm);font-size:11px;padding:5px 10px;cursor:pointer}
+  .gbtn:hover{color:var(--tx);border-color:rgba(255,255,255,.38)} .gbtn.active{color:#000;font-weight:700;border-color:transparent}
+  .gbtn[data-cat="all"].active{background:#fff} .gbtn[data-cat="q1"].active{background:var(--cy)} .gbtn[data-cat="q2"].active{background:var(--yl)}
+  .gbtn[data-cat="q3"].active{background:var(--vl)} .gbtn[data-cat="q4"].active{background:#ff5c67} .gbtn[data-cat="qof"].active{background:var(--bl)} .gbtn[data-cat="art"].active{background:#4ade80}
+  .sbox{background:rgba(8,9,14,.92);border:1px solid rgba(255,255,255,.15);padding:20px 24px;font-size:clamp(14px,1.38vw,18px);line-height:1.72;color:#e9ecf2;max-height:calc(100vh - 280px);overflow-y:auto}
+  .gw{padding:1px 4px;border-radius:3px;position:relative;cursor:help;transition:.15s}
+  .gw.lit-q1{background:rgba(0,245,160,.22);color:#8fffe0;border-bottom:2px solid var(--cy)}
+  .gw.lit-q2{background:rgba(252,236,12,.22);color:#fff88a;border-bottom:2px solid var(--yl)}
+  .gw.lit-q3{background:rgba(167,139,250,.26);color:#ddd6fe;border-bottom:2px solid var(--vl)}
+  .gw.lit-q4{background:rgba(255,92,103,.25);color:#ffb4b9;border-bottom:2px solid #ff5c67}
+  .gw.lit-qof{background:rgba(56,189,248,.24);color:#bae6fd;border-bottom:2px dashed var(--bl)}
+  .gw.lit-art{background:rgba(74,222,128,.2);color:#bbf7d0;border-bottom:2px solid #4ade80}
+  .gw[data-t]:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0b0c10;border:1px solid rgba(255,255,255,.3);color:#fff;font-family:var(--fm);font-size:11px;line-height:1.25;padding:4px 8px;white-space:nowrap;z-index:50;pointer-events:none}
+  #notes-d{position:fixed;right:24px;bottom:56px;width:min(430px,calc(100vw - 48px));z-index:25;background:rgba(8,9,13,.95);border:1px solid rgba(252,236,12,.45);padding:13px 15px;font-size:13px;line-height:1.5;display:none;box-shadow:0 18px 40px rgba(0,0,0,.75)}
+  #notes-d.open{display:block} .nhead{display:flex;justify-content:space-between;font-family:var(--fm);font-size:10px;color:var(--yl);letter-spacing:.14em;margin-bottom:6px}
+  @media(max-width:900px){.s1-g,.duo,.split{grid-template-columns:1fr;gap:15px}.vs{flex-direction:row}.vs-m{writing-mode:horizontal-tb}.slot{min-height:190px}.hints{display:none}.scene{padding:64px 5vw 60px;overflow-y:auto}}
+  @media print{@page{size:landscape;margin:.35in}html,body{background:#030305!important;color:#f4f4f6!important;overflow:visible!important;height:auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#bg-c,#st-c,#warp-overlay,.scanlines,.hud-t,.hud-b,#notes-d{display:none!important}#deck{position:static!important}.scene{position:static!important;display:flex!important;min-height:92vh;page-break-after:always;padding:24px!important}.anim,.anim-up,.wipe{opacity:1!important;transform:none!important;clip-path:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg-c"></canvas><canvas id="st-c"></canvas><div class="scanlines"></div><div id="warp-overlay"></div>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="wf"><feTurbulence id="wt" type="fractalNoise" baseFrequency="0.012 0.18" numOctaves="2" seed="3" result="n"/><feDisplacementMap id="wd" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+
+<header class="hud-t">
+  <div class="brand"><span class="nfx">NETFLIX</span><span class="hmeta">PITCH DECK // <strong id="hud-sid">[01 / 07]</strong></span></div>
+  <div class="hctrl">
+    <div id="tbox" class="tbox" title="Click: Start/Pause | Dbl-Click: Reset (Target 1:00-2:00)"><span class="tdot"></span><span id="tval">00:00</span><span style="color:var(--mt)">/ 01:30</span></div>
+    <button class="btn" id="b-prev">‹ PREV</button><button class="btn" id="b-next">NEXT ›</button>
+    <button class="btn" id="b-rep">R · REPLAY</button><button class="btn" id="b-auto">Q · AUTO</button>
+    <button class="btn" id="b-notes">N · SCRIPT</button><button class="btn" id="b-ui">TAB · CLEAN</button>
+  </div>
+</header>
+
+<main id="deck">
+  <section class="scene active" data-ac="#e50914">
+    <div class="sup anim" data-d="60"><span class="idx">[01]</span><span class="rule"></span><span>CLASSIFIED PRODUCTION PITCH · 2026</span></div>
+    <div class="s1-g">
+      <div>
+        <h1 class="hero"><span class="wipe" data-d="140">OFFLINE</span><span class="red wipe" data-d="250">SUSPECTS</span></h1>
+        <div class="combo anim-up" data-d="410"><span class="a">A RETIRED DETECTIVE</span><span class="x">×</span><span class="b">A TEENAGE HACKER</span></div>
+        <div class="cta anim" data-d="600" id="s1-cta">▸ CLICK OR PRESS [SPACE] TO LAUNCH 90-SECOND PITCH</div>
+      </div>
+      <div class="panel spec anim-up" data-d="460">
+        <div class="spec-r"><span class="spec-k">CLIENT</span><span class="spec-v" style="color:var(--rd)">NETFLIX ORIGINALS</span></div>
+        <div class="spec-r"><span class="spec-k">GENRE</span><span class="spec-v">BUDDY ACTION-COMEDY</span></div>
+        <div class="spec-r"><span class="spec-k">DURATION</span><span class="spec-v">01:30 LIVE PITCH</span></div>
+        <div class="spec-r"><span class="spec-k">WORD COUNT</span><span class="spec-v" style="color:var(--cy)">146 WORDS [130–150 ✓]</span></div>
+        <div class="spec-r"><span class="spec-k">ENGINE</span><span class="spec-v">HTML5 CANVAS · DEPS 0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" data-ac="#fcec0c">
+    <div class="sup anim" data-d="60"><span class="idx">[02]</span><span class="rule"></span><span>CHARACTER DOSSIER // THE UNUSUAL COMBINATION</span></div>
+    <h2 class="stitle wipe" data-d="120">TWO COMPLETELY DIFFERENT MINDS</h2>
+    <div class="duo">
+      <div class="ccard ar anim-up" data-d="240">
+        <div><div class="ctag">[SUBJECT A] // ANALOG</div><div class="cname">ARTHUR</div><div class="crole">Grumpy Retired Detective</div>
+          <ul class="traits"><li>Has <strong>little patience</strong> for modern technology.</li><li>Relies on paper files, instincts, and stubborn grit.</li><li>Wants <strong>neither</strong> trouble <strong>nor another partner</strong>.</li></ul>
+        </div><div class="cfoot">STRENGTH: DUSTY ARCHIVES · WEAKNESS: PASSWORDS</div>
+      </div>
+      <div class="vs anim" data-d="330"><div class="vs-b">VS</div><div class="vs-m">COMPATIBILITY: 0%</div></div>
+      <div class="ccard ma anim-up" data-d="310">
+        <div><div class="ctag">[SUBJECT B] // DIGITAL</div><div class="cname">MAYA</div><div class="crole">Brilliant Teenage Hacker</div>
+          <ul class="traits"><li>Carries <strong>a lot of digital secrets</strong>.</li><li>Speaks in code, moves fast, breaks every rule.</li><li><strong>Neither character</strong> trusts the other at all.</li></ul>
+        </div><div class="cfoot">STRENGTH: ENCRYPTED SERVERS · WEAKNESS: AUTHORITY</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" data-ac="#00f5a0">
+    <div class="sup anim" data-d="60"><span class="idx">[03]</span><span class="rule"></span><span>THE PLOT // WHY THEY HAVE TO WORK TOGETHER</span></div>
+    <h2 class="stitle wipe" data-d="120">ONE HEIST. ZERO ACCESS.</h2>
+    <div class="split">
+      <div class="steps">
+        <div class="step anim-up" data-d="200"><div class="snum">[01]</div><div class="sbody"><h3>The Vanishing</h3><p><strong>Some</strong> priceless art vanishes cleanly from <strong>a</strong> museum.</p></div></div>
+        <div class="step anim-up" data-d="290"><div class="snum">[02]</div><div class="sbody"><h3>Total Lockout</h3><p><strong>All of the</strong> police files are instantly locked by hackers.</p></div></div>
+        <div class="step anim-up" data-d="380"><div class="snum">[03]</div><div class="sbody"><h3>Forced Alliance</h3><p><strong>Both of</strong> them must team up: <strong>each</strong> clue hides in <strong>either</strong> dusty archives or encrypted servers.</p></div></div>
+        <div class="step anim-up" data-d="470"><div class="snum">[04]</div><div class="sbody"><h3>Rocky Start</h3><p><strong>Few</strong> officers trust them, and they make <strong>a few</strong> clumsy mistakes.</p></div></div>
+      </div>
+      <div class="slot anim" data-d="300" id="slot-s3"><span class="slot-lbl">LIVE TOPOLOGY // ARCHIVES + SERVERS CONVERGENCE</span></div>
+    </div>
+  </section>
+
+  <section class="scene" data-ac="#e50914">
+    <div class="sup anim" data-d="60"><span class="idx">[04]</span><span class="rule"></span><span>THE CONFLICT // WHAT GOES WRONG?</span></div>
+    <div class="alert-b anim" data-d="100"><span class="adot"></span><span>SYSTEM FAILURE // CRITICAL BREACH DETECTED</span></div>
+    <h2 class="stitle wipe" data-d="150">POWER CUT. EVERY EXIT LOCKED.</h2>
+    <div class="split">
+      <div class="steps">
+        <div class="step anim-up" data-d="230"><div class="snum">[ERR1]</div><div class="sbody"><h3>Analog Disaster</h3><p>Arthur accidentally unplugs Maya's laptop—erasing <strong>many</strong> vital clues.</p></div></div>
+        <div class="step anim-up" data-d="330"><div class="snum">[ERR2]</div><div class="sbody"><h3>Trapped Inside</h3><p>At the exact same moment, <strong>every</strong> exit snaps shut around them.</p></div></div>
+        <div class="step anim-up" data-d="430"><div class="snum">[ERR3]</div><div class="sbody"><h3>Inside Sabotage</h3><p>The trap is triggered with <strong>a little</strong> help from <strong>an</strong> inside traitor.</p></div></div>
+      </div>
+      <div class="slot anim" data-d="300" id="slot-s4" style="border-color:rgba(229,9,20,.35)"><span class="slot-lbl" style="color:#ff8a90">SECURITY PERIMETER // 8 OF 8 EXITS SEALED</span></div>
+    </div>
+  </section>
+
+  <section class="scene" data-ac="#fcec0c">
+    <div class="sup anim" data-d="60"><span class="idx">[05]</span><span class="rule"></span><span>UNEXPECTED ENDING // TRACE COMPLETE</span></div>
+    <h2 class="stitle wipe" data-d="120">THE REAL TRAITOR UNMASKED</h2>
+    <div class="split">
+      <div class="twist anim-up" data-d="240">
+        <p class="tquote">Maya decrypts the final signal and discovers the inside traitor is <span>Arthur's former partner</span>—who faked the entire heist just to <span>rescue Arthur from boring retirement</span>!</p>
+        <div class="mpills"><div class="mpill">STOLEN ART: <strong>SAFE &amp; INTACT</strong></div><div class="mpill">MOTIVE: <strong>FRIENDSHIP</strong></div><div class="mpill">VERDICT: <strong>PARTNERS FOR GOOD</strong></div></div>
+      </div>
+      <div class="slot anim" data-d="300" id="slot-s5" style="border-color:rgba(252,236,12,.28)"><span class="slot-lbl" style="color:var(--yl)">CIPHER SOLVER // TRAITOR IDENTITY VERIFIED</span></div>
+    </div>
+  </section>
+
+  <section class="scene" data-ac="#00f5a0">
+    <div class="sup anim" data-d="60"><span class="idx">[06]</span><span class="rule"></span><span>WHY SHOULD PEOPLE WATCH IT?</span></div>
+    <h2 class="stitle wipe" data-d="120">NOT ANOTHER PREDICTABLE MOVIE</h2>
+    <div class="split">
+      <div class="steps">
+        <div class="step anim-up" data-d="210"><div class="snum">[01]</div><div class="sbody"><h3>Four-Quadrant Appeal</h3><p>Teens love Maya's sharp hacker chaos; adults relate to Arthur's analog comedy.</p></div></div>
+        <div class="step anim-up" data-d="310"><div class="snum">[02]</div><div class="sbody"><h3>Subverts Every Cliché</h3><p>Replaces a predictable villain shoot-out with a hilarious, heartfelt twist.</p></div></div>
+        <div class="step anim-up" data-d="410"><div class="snum">[03]</div><div class="sbody"><h3>Built to Binge</h3><p>Audiences love <strong>clever comedy, action, and unlikely friendships</strong>—ready for a sequel.</p></div></div>
+      </div>
+      <div class="slot anim" data-d="300" id="slot-s6"><span class="slot-lbl">TELEMETRY // AUDIENCE RETENTION PROJECTION</span></div>
+    </div>
+  </section>
+
+  <section class="scene" data-ac="#38bdf8">
+    <div class="audit">
+      <div class="ahead">
+        <div>
+          <div class="sup anim" data-d="40" style="margin-bottom:5px"><span class="idx">[07]</span><span class="rule"></span><span>FULL PITCH &amp; STEP 2 GRAMMAR VERIFICATION</span></div>
+          <h2 class="stitle wipe" data-d="90" style="margin:0;font-size:clamp(30px,4vw,50px)">146-WORD SCRIPT + GRAMMAR AUDIT</h2>
+        </div>
+        <div class="rbadges anim" data-d="160"><span class="rb">146 WORDS (130–150) ✓</span><span class="rb">TITLE + DUO ✓</span><span class="rb">PLOT + CONFLICT ✓</span><span class="rb">TWIST + HOOK ✓</span></div>
+      </div>
+      <div class="fbar anim-up" data-d="210" id="g-filters">
+        <button class="gbtn active" data-cat="all">HIGHLIGHT ALL</button>
+        <button class="gbtn" data-cat="q1">a lot of / many / some</button>
+        <button class="gbtn" data-cat="q2">few / a few / little / a little</button>
+        <button class="gbtn" data-cat="q3">both / either / neither</button>
+        <button class="gbtn" data-cat="q4">all / each / every / another</button>
+        <button class="gbtn" data-cat="qof">Quantifier + of</button>
+        <button class="gbtn" data-cat="art">Articles (a/an, the, zero)</button>
+      </div>
+      <div class="sbox anim-up" data-d="270" id="sbox"></div>
+    </div>
+  </section>
+</main>
+
+<aside id="notes-d"><div class="nhead"><span>SPEAKER CUE // SCENE <span id="n-idx">01</span></span><span style="cursor:pointer" id="n-close">[N / ESC]</span></div><div id="n-txt"></div></aside>
+<footer class="hud-b"><div class="snav" id="snav"></div><div class="hints"><kbd>SPACE</kbd>NEXT · <kbd>←</kbd>PREV · <kbd>R</kbd>REPLAY · <kbd>Q</kbd>AUTO · <kbd>N</kbd>SCRIPT · <kbd>TAB</kbd>CLEAN</div></footer>
+
+<script>
+const LABELS=['[01] HOOK','[02] DUO','[03] PLOT','[04] CRISIS','[05] TWIST','[06] WATCH','[07] AUDIT'];
+const NOTES=[
+  'HOOK (~12s): "Good afternoon, Netflix executives. Tired of predictable buddy movies? Our film is Offline Suspects—a fresh action-comedy pairing a retired detective with a teenage hacker."',
+  'CHARACTERS (~15s): "It follows Arthur, a grumpy retired detective with little patience for technology, and Maya, a teenage hacker with a lot of secrets. Neither character wants another partner."',
+  'PLOT (~18s): "When some priceless art vanishes from a museum, all of the police files are locked by hackers. Both of them must team up because each clue hides in either dusty archives or encrypted servers. At first, few officers trust them, and they make a few clumsy mistakes."',
+  'CONFLICT (~15s): "Things go wrong when Arthur accidentally unplugs Maya’s laptop, erasing many vital clues just as every exit locks—with a little help from an inside traitor!"',
+  'TWIST (~15s): "In an unexpected twist, Maya discovers the inside traitor is Arthur’s former partner, who faked the heist just to rescue Arthur from boring retirement!"',
+  'CLOSING (~15s): "People should watch this film because audiences love clever comedy, action, and unlikely friendships. Let’s greenlight Offline Suspects!"',
+  'AUDIT: Click any colored grammar category above to verify every quantifier, quantifier + of, and article inside the exact 146-word pitch.'
+];
+const DUR=[11000,15000,19000,15000,15000,16000,0];
+
+const SCRIPT_SEG = [
+  'Our movie is called <em>Offline Suspects</em>. It follows Arthur, ',
+  ['a','art','Indefinite article (a)'],
+  ' grumpy retired detective with ',
+  ['little','q2','little = almost none (uncountable)'],
+  ' patience for ',
+  ['technology','art','Zero article (uncountable general)'],
+  ', and Maya, ',
+  ['a','art','Indefinite article (a)'],
+  ' teenage hacker with ',
+  ['a lot of','q1 qof','a lot of (quantifier + of)'],
+  ' ',
+  ['secrets','art','Zero article (plural general)'],
+  '. When ',
+  ['some','q1','some (uncountable/plural)'],
+  ' ',
+  ['priceless art','art','Zero article (uncountable general)'],
+  ' vanishes from ',
+  ['a','art','Indefinite article (a)'],
+  ' museum, ',
+  ['neither','q3','neither (0 of 2)'],
+  ' character wants ',
+  ['another','q4','another (one more)'],
+  ' partner. However, ',
+  ['all of','q4 qof','all of (quantifier + of)'],
+  ' ',
+  ['the','art','Definite article (the)'],
+  ' police files are locked by ',
+  ['hackers','art','Zero article (plural general)'],
+  ', so ',
+  ['both of','q3 qof','both of (quantifier + of)'],
+  ' them must team up because ',
+  ['each','q4','each (individual item)'],
+  ' clue hides in ',
+  ['either','q3','either ... or'],
+  ' dusty archives or encrypted servers. At first, ',
+  ['few','q2','few = not many (countable)'],
+  ' officers trust them, and they make ',
+  ['a few','q2','a few = some (countable)'],
+  ' clumsy mistakes. Things go wrong when Arthur accidentally unplugs Maya\'s laptop, erasing ',
+  ['many','q1','many (countable plural)'],
+  ' vital clues just as ',
+  ['every','q4','every (all in group)'],
+  ' exit locks, with ',
+  ['a little','q2','a little = some (uncountable)'],
+  ' help from ',
+  ['an','art','Indefinite article (an)'],
+  ' inside traitor! In ',
+  ['an','art','Indefinite article (an)'],
+  ' unexpected twist, Maya discovers ',
+  ['the','art','Definite article (the)'],
+  ' inside traitor is Arthur\'s former partner, who faked ',
+  ['the','art','Definite article (the)'],
+  ' heist just to rescue Arthur from boring retirement! People should watch this film because ',
+  ['audiences','art','Zero article (plural general)'],
+  ' love ',
+  ['clever comedy','art','Zero article (uncountable general)'],
+  ', ',
+  ['action','art','Zero article (uncountable general)'],
+  ', and ',
+  ['unlikely friendships','art','Zero article (plural general)'],
+  '.'
+];
+document.getElementById('sbox').innerHTML = SCRIPT_SEG.map(x=>typeof x==='string'?x:`<span class="gw" data-g="${x[1]}" data-t="${x[2]}">${x[0]}</span>`).join('');
+
+let cur=0,t0=performance.now(),auto=false,autoT=null,tRun=false,tSec=0,tIv=null,lastGl=0,frames=0;
+const scenes=[...document.querySelectorAll('.scene')];
+const snav=document.getElementById('snav');
+snav.innerHTML=LABELS.map((l,i)=>`<button class="nseg${i?'':' active'}" data-go="${i}"><span>${l}</span><span class="fill"></span></button>`).join('');
+const segs=[...snav.querySelectorAll('.nseg')];
+
+const bgC=document.getElementById('bg-c'),bgG=bgC.getContext('2d'),stC=document.getElementById('st-c'),stG=stC.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),gridCv=null;
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);bgC.width=W;bgC.height=H;stC.width=Math.floor(W*DPR);stC.height=Math.floor(H*DPR);stG.setTransform(DPR,0,0,DPR,0,0);gridCv=null;}
+let rszT=null; addEventListener('resize',()=>{clearTimeout(rszT);rszT=setTimeout(resize,70);}); resize();
+
+function getGrid(){
+  if(gridCv&&gridCv.width===W)return gridCv;
+  gridCv=document.createElement('canvas');gridCv.width=W;gridCv.height=H;
+  const g=gridCv.getContext('2d');g.strokeStyle='rgba(255,255,255,0.028)';g.lineWidth=1;
+  const xs=Math.max(40,Math.round(W/24)),ys=Math.max(40,Math.round(H/13));g.beginPath();
+  for(let x=0;x<=W;x+=xs){g.moveTo(x,0);g.lineTo(x,H);}for(let y=0;y<=H;y+=ys){g.moveTo(0,y);g.lineTo(W,y);}g.stroke();return gridCv;
+}
+const grain=[];let gIdx=0,_s=13;
+function nrng(){_s=(_s*1103515245+12345)&0x7fffffff;return _s/0x7fffffff;}
+for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');_s=f*97+1;const id=x.createImageData(256,256),d=id.data;for(let i=0;i<d.length;i+=4){const v=(nrng()*255)|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=34;}x.putImageData(id,0,0);grain.push(c);}
+function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+
+let glIv=null;
+function glitch(){
+  if(glIv)return;const seq=['gx-a','gx-b','','gx-a',''];let i=0;
+  glIv=setInterval(()=>{bgC.className=seq[i]||'';if(++i>=seq.length){clearInterval(glIv);glIv=null;}},50);
+  const t=scenes[cur].querySelector('.hero,.stitle');if(t){t.classList.remove('g-hit');void t.offsetWidth;t.classList.add('g-hit');}
+}
+
+const wEl=document.getElementById('warp-overlay'),wt=document.getElementById('wt'),wd=document.getElementById('wd');
+setTimeout(runWarp,1400);
+function runWarp(){
+  const tw=performance.now();wt.setAttribute('seed',String(Math.floor(Math.random()*90)+1));
+  (function step(now){
+    const y=-36+((now-tw)/1000)*340;
+    if(y>H+36){wEl.style.opacity='0';wd.setAttribute('scale','0');setTimeout(runWarp,4200+Math.random()*2800);return;}
+    const top=Math.max(0,y),h=Math.min(H,y+36)-top,sc=Math.max(0,y<0?(y+36)/36:y>H-36?(H-y)/36:1)*18;
+    wd.setAttribute('scale',sc.toFixed(1));
+    wEl.style.cssText=`top:${top}px;height:${h}px;opacity:${sc>0?1:0};position:fixed;left:0;width:100%;pointer-events:none;z-index:5;backdrop-filter:url(#wf);-webkit-backdrop-filter:url(#wf)`;
+    requestAnimationFrame(step);
+  })(tw);
+}
+
+const cols=Array.from({length:26},(_,i)=>({x:.54+(i/26)*.44,y:Math.random(),spd:.08+Math.random()*.14,t:['0x7F','AES','SSH','ROOT','SYNC','NULL','403','HEX','KEY'][i%9]}));
+function sRect(id){const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return r.width>80&&r.height>80?r:null;}
+
+function drawStage(tSc,tAll){
+  const g=stG;g.clearRect(0,0,W,H);const s=tSc/1000;g.save();g.globalAlpha=Math.min(1,s/.22);
+  if(cur===0){
+    const cx=W<760?W*.5:W*.74,cy=W<760?H*.32:H*.46,rad=Math.min(W,H)*(W<760?.28:.32);
+    for(let i=0;i<6;i++){const bx=W*(.08+i*.16),a=.028+.022*Math.sin(tAll*.0015+i*1.1),gr=g.createLinearGradient(bx,0,bx,H);gr.addColorStop(0,'transparent');gr.addColorStop(.5,`rgba(229,9,20,${a})`);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(bx-18,0,36,H);}
+    g.save();g.translate(cx,cy);
+    for(let r=1;r<=4;r++){g.beginPath();g.arc(0,0,rad*r/4,0,Math.PI*2);g.strokeStyle=r===4?'rgba(229,9,20,.34)':'rgba(255,255,255,.08)';g.lineWidth=1;g.stroke();}
+    const ang=tAll*.0009;g.beginPath();g.moveTo(0,0);g.arc(0,0,rad,ang-.55,ang);g.closePath();
+    const rg=g.createRadialGradient(0,0,10,0,0,rad);rg.addColorStop(0,'rgba(229,9,20,.24)');rg.addColorStop(1,'rgba(229,9,20,.02)');g.fillStyle=rg;g.fill();
+    g.fillStyle='#fcec0c';g.beginPath();g.arc(Math.cos(1.2)*rad*.62,Math.sin(1.2)*rad*.62,4+Math.sin(s*4),0,Math.PI*2);g.fill();
+    g.fillStyle='#00f5a0';g.beginPath();g.arc(Math.cos(4)*rad*.78,Math.sin(4)*rad*.78,4+Math.cos(s*4),0,Math.PI*2);g.fill();g.restore();
+  }else if(cur===1){
+    g.save();g.translate(W*.25,H*.54);g.rotate(tAll*.00025);g.strokeStyle='rgba(252,236,12,.15)';g.lineWidth=1.5;
+    const rr=Math.min(W,H)*.21;g.beginPath();g.arc(0,0,rr,0,Math.PI*2);g.stroke();
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2;g.beginPath();g.moveTo(Math.cos(a)*rr*.85,Math.sin(a)*rr*.85);g.lineTo(Math.cos(a)*rr*1.12,Math.sin(a)*rr*1.12);g.stroke();}
+    g.restore();g.font='11px "JetBrains Mono",monospace';
+    cols.forEach(c=>{g.fillStyle='rgba(0,245,160,.16)';g.fillText(c.t,c.x*W,((c.y+tAll*.0009*c.spd)%1)*H);});
+  }else if(cur===2){
+    const r=sRect('slot-s3');if(r){
+      const pts=[{x:r.left+r.width*.5,y:r.top+r.height*.15,c:'#e50914',l:'MUSEUM [ART MISSING]'},{x:r.left+r.width*.5,y:r.top+r.height*.38,c:'#e50914',l:'POLICE [ALL FILES LOCKED]'},{x:r.left+r.width*.24,y:r.top+r.height*.64,c:'#fcec0c',l:'ARCHIVES [ARTHUR]'},{x:r.left+r.width*.76,y:r.top+r.height*.64,c:'#00f5a0',l:'SERVERS [MAYA]'},{x:r.left+r.width*.5,y:r.top+r.height*.86,c:'#fff',l:'BOTH MUST TEAM UP'}];
+      [[0,1,'#e50914'],[1,2,'#fcec0c'],[1,3,'#00f5a0'],[2,4,'#fcec0c'],[3,4,'#00f5a0']].forEach(([ia,ib,col],k)=>{
+        const a=pts[ia],b=pts[ib];g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle=rgba(col,.36);g.lineWidth=1.6;g.stroke();
+        const f=(s*.65+k*.22)%1;g.fillStyle=col;g.beginPath();g.arc(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,3.6,0,Math.PI*2);g.fill();
+      });
+      pts.forEach(n=>{g.fillStyle='#07080c';g.strokeStyle=n.c;g.lineWidth=2;g.beginPath();g.arc(n.x,n.y,10,0,Math.PI*2);g.fill();g.stroke();g.font='600 10.5px "JetBrains Mono",monospace';g.fillStyle=n.c;g.textAlign='center';g.fillText(n.l,n.x,n.y-16);});
+      g.textAlign='left';
+    }
+  }else if(cur===3){
+    const r=sRect('slot-s4');if(r){
+      const cx=r.left+r.width*.5,cy=r.top+r.height*.48,rad=Math.min(r.width,r.height)*.34;
+      for(let i=0;i<8;i++){
+        const a=i/8*Math.PI*2-Math.PI/2,na=(i+1)/8*Math.PI*2-Math.PI/2,lk=s>.35+i*.18,x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;
+        g.beginPath();g.moveTo(x,y);g.lineTo(cx+Math.cos(na)*rad,cy+Math.sin(na)*rad);g.strokeStyle=lk?'rgba(229,9,20,.68)':'rgba(255,255,255,.12)';g.lineWidth=lk?2:1;g.stroke();
+        g.fillStyle=lk?'#e50914':'#2d323e';g.fillRect(x-16,y-9,32,18);g.font='700 9px "JetBrains Mono",monospace';g.fillStyle='#fff';g.textAlign='center';g.fillText(`EX0${i+1}`,x,y+3);
+      }
+      const pct=Math.min(1,s/2.2);g.fillStyle='rgba(10,10,14,.92)';g.strokeStyle='#e50914';g.lineWidth=1.5;g.fillRect(cx-86,cy-28,172,56);g.strokeRect(cx-86,cy-28,172,56);
+      g.fillStyle='#ff6b72';g.font='700 10px "JetBrains Mono",monospace';g.fillText('ERASING VITAL CLUES',cx,cy-8);
+      g.fillStyle='rgba(255,255,255,.1)';g.fillRect(cx-66,cy+4,132,10);g.fillStyle='#e50914';g.fillRect(cx-66,cy+4,132*pct,10);g.textAlign='left';
+    }
+  }else if(cur===4){
+    const r=sRect('slot-s5');if(r){
+      const cx=r.left+r.width*.5,cy=r.top+r.height*.46,rad=Math.min(r.width,r.height)*.34;g.save();g.translate(cx,cy);
+      for(let i=0;i<3;i++){g.save();g.rotate(tAll*.0005*(i%2===0?1:-1.4));g.setLineDash([10,9]);g.strokeStyle=i===1?'rgba(0,245,160,.34)':'rgba(252,236,12,.32)';g.lineWidth=2;g.beginPath();g.arc(0,0,rad*(.5+i*.24),0,Math.PI*2);g.stroke();g.restore();}
+      const w=(s*.55)%1;g.beginPath();g.arc(0,0,rad*(.2+w),0,Math.PI*2);g.strokeStyle=`rgba(252,236,12,${(1-w)*.42})`;g.stroke();
+      g.font='700 11px "JetBrains Mono",monospace';g.fillStyle='#fcec0c';g.textAlign='center';g.fillText(s<1?'DECRYPTING...':'MATCH: EX-PARTNER',0,4);g.restore();g.textAlign='left';
+    }
+  }else if(cur===5){
+    const r=sRect('slot-s6');if(r){
+      const bx=r.left+20,by=r.top+20,bw=r.width-40,bh=r.height-54;g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
+      for(let k=0;k<=4;k++){const yy=by+bh*k/4;g.beginPath();g.moveTo(bx,yy);g.lineTo(bx+bw,yy);g.stroke();}
+      g.setLineDash([6,6]);g.strokeStyle='rgba(139,144,158,.55)';g.beginPath();g.moveTo(bx,by+bh*.72);g.bezierCurveTo(bx+bw*.35,by+bh*.68,bx+bw*.7,by+bh*.8,bx+bw,by+bh*.84);g.stroke();g.setLineDash([]);
+      const prog=Math.min(1,s/1.3);g.strokeStyle='#00f5a0';g.lineWidth=3;g.beginPath();
+      for(let i=0;i<=40*prog;i++){const f=i/40,px=bx+bw*f,py=by+bh*(.82-.64*Math.pow(f,.85)-.04*Math.sin(f*10));i===0?g.moveTo(px,py):g.lineTo(px,py);}
+      g.stroke();g.font='600 10.5px "JetBrains Mono",monospace';g.fillStyle='#00f5a0';g.fillText('OFFLINE SUSPECTS (HIGH RETENTION)',bx,by+12);g.fillStyle='#8b909e';g.fillText('PREDICTABLE MOVIES',bx,by+bh-6);
+    }
+  }
+  g.restore();
+}
+
+const BEAT=60000/90;
+(function tick(now){
+  frames++;const ac=scenes[cur].dataset.ac||'#e50914';
+  bgG.fillStyle='#030305';bgG.fillRect(0,0,W,H);bgG.drawImage(getGrid(),0,0);
+  const ph=(now%BEAT)/BEAT;if(ph<=.14){bgG.fillStyle=rgba(ac,(1-ph/.14)*.045);bgG.fillRect(0,H*.87,W,H*.13);}
+  if(frames%3===0)gIdx=(gIdx+1)%8;
+  bgG.save();bgG.globalCompositeOperation='overlay';bgG.globalAlpha=.06;
+  for(let x=0;x<W;x+=256)for(let y=0;y<H;y+=256)bgG.drawImage(grain[gIdx],x,y);bgG.restore();
+  if(now-lastGl>7500+Math.random()*4500){lastGl=now;glitch();}
+  drawStage(now-t0,now);
+  if(auto&&DUR[cur]>0)segs[cur].querySelector('.fill').style.width=Math.min(100,((now-t0)/DUR[cur])*100)+'%';
+  requestAnimationFrame(tick);
+})(performance.now());
+
+function playIn(sc){
+  t0=performance.now();
+  sc.querySelectorAll('.anim,.anim-up').forEach(el=>{el.classList.remove('show');setTimeout(()=>sc.classList.contains('active')&&el.classList.add('show'),Number(el.dataset.d||0));});
+  sc.querySelectorAll('.wipe').forEach(el=>{el.classList.remove('go');void el.offsetWidth;setTimeout(()=>sc.classList.contains('active')&&el.classList.add('go'),Number(el.dataset.d||120));});
+}
+function go(idx){
+  cur=Math.max(0,Math.min(scenes.length-1,idx));
+  scenes.forEach((s,i)=>s.classList.toggle('active',i===cur));
+  segs.forEach((n,i)=>{n.classList.toggle('active',i===cur);n.querySelector('.fill').style.width=i===cur&&!auto?'100%':'0%';});
+  document.documentElement.style.setProperty('--ac',scenes[cur].dataset.ac||'#e50914');
+  document.getElementById('hud-sid').textContent=`[0${cur+1} / 0${scenes.length}]`;
+  document.getElementById('n-idx').textContent=`0${cur+1}`;document.getElementById('n-txt').textContent=NOTES[cur];
+  glitch();playIn(scenes[cur]);if(auto)schedAuto();
+}
+function next(){if(!tRun&&tSec===0&&cur===0)startT();if(cur<scenes.length-1)go(cur+1);}
+function prev(){if(cur>0)go(cur-1);}
+function replay(){glitch();playIn(scenes[cur]);}
+
+const tbox=document.getElementById('tbox'),tval=document.getElementById('tval');
+function rTimer(){tval.textContent=`${String(Math.floor(tSec/60)).padStart(2,'0')}:${String(tSec%60).padStart(2,'0')}`;tbox.classList.toggle('ok',tSec>=60&&tSec<=120);tbox.classList.toggle('over',tSec>120);}
+function startT(){if(tRun)return;tRun=true;tbox.classList.add('run');tIv=setInterval(()=>{tSec++;rTimer();},1000);}
+tbox.onclick=()=>{if(tRun){tRun=false;tBoxReset();clearInterval(tIv);}else startT();};
+function tBoxReset(){tbox.classList.remove('run');}
+tbox.ondblclick=()=>{tSec=0;rTimer();};
+
+function schedAuto(){clearTimeout(autoT);const d=DUR[cur];if(!d){auto=false;document.getElementById('b-auto').classList.remove('on');segs[cur].querySelector('.fill').style.width='100%';return;}autoT=setTimeout(()=>{if(!auto)return;if(cur<5)go(cur+1);else{auto=false;document.getElementById('b-auto').classList.remove('on');segs[cur].querySelector('.fill').style.width='100%';}},d);}
+function toggleAuto(){auto=!auto;document.getElementById('b-auto').classList.toggle('on',auto);if(auto){if(!tRun)startT();t0=performance.now();schedAuto();}else{clearTimeout(autoT);segs[cur].querySelector('.fill').style.width='100%';}}
+
+const fBtns=[...document.querySelectorAll('.gbtn')],gWords=[...document.querySelectorAll('.gw')];
+function applyF(cat){
+  fBtns.forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+  gWords.forEach(w=>{w.classList.remove('lit-q1','lit-q2','lit-q3','lit-q4','lit-qof','lit-art');const tags=(w.dataset.g||'').split(' ');if(cat==='all'){if(tags[0])w.classList.add('lit-'+tags[0]);}else if(tags.includes(cat))w.classList.add('lit-'+cat);});
+}
+fBtns.forEach(b=>b.onclick=()=>applyF(b.dataset.cat)); applyF('all');
+
+document.getElementById('b-next').onclick=next; document.getElementById('b-prev').onclick=prev;
+document.getElementById('b-rep').onclick=replay; document.getElementById('b-auto').onclick=toggleAuto;
+document.getElementById('s1-cta').onclick=next;
+const nd=document.getElementById('notes-d');
+function toggleNotes(){nd.classList.toggle('open');document.getElementById('b-notes').classList.toggle('on',nd.classList.contains('open'));}
+document.getElementById('b-notes').onclick=toggleNotes; document.getElementById('n-close').onclick=toggleNotes;
+function toggleUI(){document.body.classList.toggle('ui-off');} document.getElementById('b-ui').onclick=toggleUI;
+segs.forEach(s=>s.onclick=()=>go(Number(s.dataset.go)));
+
+addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if('rRкК'.includes(e.key))replay();
+  else if('qQйЙ'.includes(e.key))toggleAuto();
+  else if('nNтТ'.includes(e.key))toggleNotes();
+  else if(e.key==='Tab'){e.preventDefault();toggleUI();}
+  else if(e.key>='1'&&e.key<='7')go(Number(e.key)-1);
+  else if(e.key==='Escape'&&nd.classList.contains('open'))toggleNotes();
+});
+go(0);
+</script>
+</body>
+</html>
